@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% load static %}
+{% load core_extras %}
+
+{% block content %}
+
+
+    <!-- 主体容器 -->
+<main class="container my-4 flex flex-col md:flex-row justify-center max-w-6xl mx-auto">
+    <div class="w-full bg-white pt-4 md:w-3/4 md:mr-4 flex-1 space-y-4 mr-25 ">
+
+        <div class="w-full my-4 border-b-2 border-red-500">
+            <ul class="flex items-center flex-row space-x-1">
+                {% if not request.GET.cat %}
+                <li class="bg-red-500 text-white py-1 px-3" ><a href="{% url 'posts' %}">全部</a></li>
+                {% else %}
+                <li class="bg-gray-100 text-black py-1 px-3" ><a href="{% url 'posts' %}">全部</a></li>
+                {% endif %}
+
+                {% for cat in CATEGORIES %}
+                {% if request.GET.cat == cat.id|to_str %}
+                <li class="bg-red-500 text-white py-1 px-3"><a href="?cat={{cat.id}}">{{cat.name}}</a></li>
+                {% else %}
+                <li class="bg-gray-300 text-black py-1 px-3"><a href="?cat={{cat.id}}">{{cat.name}}</a></li>
+                {% endif %}
+                {% endfor %}
+            </ul>
+        </div>
+
+        {% for item in items %}
+        <!-- Article Item -->
+        <div class="flex flex-col md:flex-row justify-between items-center mb-2">
+            <!-- Image with category -->
+            <div class="w-full md:w-1/4 md:mr-4 relative">
+            <img class="object-cover w-full md:w-60" src="https://picsum.photos/id/110/240/160" alt="{{item.title}}">
+                <span class="absolute bg-red-500 text-white text-sm px-2 top-2 right-2">{{item.category}}</span>
+            </div>
+            <!-- Title & Summary -->
+            <div class="md:w-3/4 mt-2">
+                <h3 class="text-lg"><a href="{{item.get_absolute_url}}">{{item.title}}</a></h3>
+                <p class="text-sm mt-1"><i class="fa fa-clock"></i>{{item.created}}</p>
+                <p class="my-1">{{item.summary|safe}}</p>
+                <div class="text-sm flex justify-between space-x-4">
+                    <div class="flex items-center justify-between space-x-4">
+                        <img class="w-7 rounded-full" src="https://randomuser.me/api/portraits/men/20.jpg" alt="落落">
+                        <span>落落</span>
+                    </div>
+                    <div class="flex space-x-2">
+                        <span><i class="fa fa-comment"></i>{{item.comments.all|length}}</span>
+                        <span><i class="fa fa-eye"></i> {{item.views}}</span>
+                  </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+
+        <!-- 分页按钮 -->
+        <div class="container flex justify-center ma-auto py-4">
+            <ul class="flex">
+              {% if items.has_previous %}
+              <li><a href="?page={{items.previous_page_number}}" class="align-middle mx-4 h-10 py-3 px-5 text-black bg-white border-black">前页</a></li>
+              {% endif %}
+              
+              {% if items.has_next %}
+              <li><a href="?page={{items.next_page_number}}" class="align-middle mx-4 h-10 py-3 px-5 text-black bg-white border-black">后页</a></li>
+              {% endif %}
+                
+            </ul>
+        </div>
+         
+    </div>
+
+
+
+    <!-- 右侧侧边栏 -->
+    <div class="w-full bg-white p-2 md:w-1/4">
+        <!-- Weather -->
+        <div class="mb-8 w-full relative">
+            <img src="https://picsum.photos/id/1041/400/300" alt="Weather">
+            <div class="absolute top-6 left-12 text-white">
+                <div class="text-xl mb-2">北京天气</div>
+                <div class="text-4xl mb-2 font-light">晴</div>
+                <div class="text-2xl font-light">23℃</div>
+            </div>
+        </div>
+    
+        {% include "core/categories.html" %}
+
+        {% include "core/latest-list.html" %}
+
+        <!-- Latest posts 热门推荐 -->
+        <div class="mb-8">
+            <h2 class="text-xl mb-3 border-b py-2">
+                <span class="border-b-4 border-b-red-500 py-2">热门推荐</span>
+            </h2>
+            <ul class="my-4">
+                
+                {% for item in CHOSE_POSTS %}
+                <li class="mb-2"><i class="fa fa-chevron-right text-sm text-slate-300 mr-2"></i><a href="{{item.get_absolute_url}}">{{item.title}}</a></li>
+                {% endfor %}
+                
+            </ul>
+        </div>
+
+        {% display_most_commented_posts 3 %}
+
+        {% display_tags %}
+    </div>
+</main>
+{% endblock content %}

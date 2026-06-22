@@ -1,0 +1,173 @@
+{% extends "base.html" %}
+{% load static %}
+{% load core_extras %}
+
+{% block tatie %}{{item.title}}{% endblock tatie %}
+{% block keywords %}
+{% for tag in item.tags.all %}{{tag}},{% endfor %}
+{% endblock keywords %}
+
+{% block content %}
+<!-- 主体容器 -->
+<main class="container my-4 flex flex-col md:flex-row justify-center max-w-6xl mx-auto">
+    <!-- 左侧文章列表 -->
+    <div class="w-full bg-white p-2 md:w-3/4 md:mr-4">
+        <p><span class="bg-red-500 text-white py-1 px-4 text-sm">{{item.category.name}}</span></p>
+
+        <!-- 标题 -->
+        <h1 class="text-4xl font-light my-4">{{item.title}}</h1>
+        <!-- 作者 时间 -->
+        <div class="flex justify-between text-sm text-gray-400">
+            <div class="flex items-center space-x-4">
+                <img style="width:30px;height:30px" src="{{item.author.profile.avatar.url}}" alt="{{item.author.profile.fullname}}" class="rounded-full">
+                <span>{{item.author.profile.fullname}}</span>
+                <span><i class="fas fa-clock"></i>{{item.created}}</span>
+            </div>
+            <div>
+                <span class="mr-4"><i class="fa-solid fa-comment"></i>{{item.comments.all|length}}</span>
+                <span class="mr-4"><i class="fa-solid fa-eye"></i>{{item.views}}</span>
+            </div>
+        </div>
+        <!-- 正文 -->
+        <div class="my-6 space-y-4">
+          {% if item.img %}
+              <img src="item.img.url" alt="{{item.title}}">
+          {% endif %}
+            
+            <div>
+              {{item.body|safe}}
+            </div>
+            <p>Lorem, ipsum dolor sit amet consectetur adipisicing elit. Officiis nisi provident veritatis libero eum. Consectetur quam rem incidunt vitae id itaque praesentium dignissimos! Incidunt id magni consequuntur autem accusamus eos.</p>
+
+            <p>Lorem ipsum dolor sit amet consectetur, adipisicing elit. Consequatur veritatis laborum sapiente dolorum laudantium nobis aperiam recusandae ab? Consequuntur numquam optio temporibus quia, veritatis earum esse labore deleniti id soluta.</p>
+
+            <p>Lorem ipsum dolor sit amet consectetur, adipisicing elit. Blanditiis, ipsam enim? Fugit quod consectetur, praesentium a amet aliquam eaque ipsam voluptatum quam officia recusandae ratione maiores harum excepturi perferendis voluptate.</p>
+            <p>Lorem ipsum dolor sit amet consectetur, adipisicing elit. Blanditiis, ipsam enim? Fugit quod consectetur, praesentium a amet aliquam eaque ipsam voluptatum quam officia recusandae ratione maiores harum excepturi perferendis voluptate.</p>
+            <p>Lorem ipsum dolor sit amet consectetur, adipisicing elit. Blanditiis, ipsam enim? Fugit quod consectetur, praesentium a amet aliquam eaque ipsam voluptatum quam officia recusandae ratione maiores harum excepturi perferendis voluptate.</p>
+            <p>Lorem ipsum dolor sit amet consectetur, adipisicing elit. Blanditiis, ipsam enim? Fugit quod consectetur, praesentium a amet aliquam eaque ipsam voluptatum quam officia recusandae ratione maiores harum excepturi perferendis voluptate.</p>
+        </div>
+        <!-- 文章标签 -->
+         <div class="my-4 border-y py-6 space-x-2 text-sm">
+            <span><i class="fas fa-tag"></i>标签：</span>
+            
+                {% for tag in item.tags.all %}
+                <span class="py-1 px-2 bg-black text-white uppercase"><a href="{% url 'posts' %}?tag={{tag.slug}}">{{tag}}</a></span>
+                {% endfor %}
+
+            
+            
+            
+          </div>
+        <!-- 下一篇 上一篇 -->
+        <div class="my-6 flex flex-col md:flex-row justify-between">
+            <div class="flex w-full md:w-1/2 justify-between items-center space-x-2 md:border-r">
+                <div class="w-1/4">
+                {% if prev_post %}
+                  <img class="rounded-md" style="width:140px" src="https://picsum.photos/140/125" alt="{{prev_post.title}}" />
+                {% endif %}
+                    
+                  </div>
+                  <div class="w-3/4">
+                  <div class="text-sm"><i class="fas fa-caret-left text-red-500"></i> 上一篇</div>
+                {% if prev_post %}
+                  <h4><a href="{{prev_post.get_absolite_url}}">{{prev_post.title}}</a></h4>
+                {% else %}
+                  <h4>没有了</h4>
+                {% endif %}
+                  
+            </div>
+        </div>
+
+        <div class="flex w-full md:w-1/2 justify-between items-center space-x-2">
+              <div class="w-3/4 md:justify-end md:text-right">
+                  <div class="text-sm">下一篇 <i class="fas fa-caret-right text-red-500"></i></div>
+                  {% if next_post %}
+                  <h4><a href="{{next_post.get_absolite_url}}">{{next_post.title}}</a></h4>
+                  {% else %}
+                  <h4>没有了</h4>
+                  {% endif %}
+                  
+              </div>
+              <div class="w-1/4">
+                {% if next_post %}
+                <img class="rounded-md" style="width:140px" src="https://picsum.photos/140/125" alt="{{next_post.title}}" />  
+                {% endif %}
+                
+            </div>
+        </div>
+        </div>
+        <!-- 作者信息 -->
+        <div class="my-4 p-4 bg-gray-100 rounded-md flex justify-between">
+            <div class="mr-4 w-1/5">
+                <img src="https://picsum.photos/140/125" class="w-24" alt="{{ item.author.profile.fullname }}">
+            </div>
+            <div class="w-4/5">
+                <h4 class="text-xl font-light mb-4">{{ item.author.profile.fullname }}</h4>
+                    <p class="text-sm text-blog-dark">
+                      {{ item.author.profile.bio|safe }}
+                    </p>
+            </div>
+        </div>
+        <!-- 日志评论 -->
+        <div class="my-6">
+            <div>
+                <form action="" method="POST">
+                    {% csrf_token %}
+                    <P class="mb-2">
+                      
+                      {{form.name}}
+                    </P>
+                    <P>
+                      
+                      {{form.body}}
+                    </P>
+                      <div class="text-right my-2" >
+                          <input type="submit" value="提交" class="bg-red-500 py-1 px-4 text-sm text-white rounded-full cursor-pointer">
+                          <input type="reset" value="取消" class="border py-1 px-4 text-sm rounded-full cursor-pointer">
+                      </div>
+                </form>
+            </div>
+
+            <h4 class="text-sl border-b py-4 mb-4"><span class="border-b-4 border-b-red-500 py-4">精彩评论</span></h4>
+
+            {% for comment in item.comments.all%}
+            {% if comment.active %}
+            <div class="flex my-4">
+                <div class="mr-4">
+                    <img src="https://picsum.photos/40" class="rounded-full" alt="{{comment.name}}" class="w-full">
+                </div>
+                <div>       
+                    <h4>{{comment.name}}</h4>
+                    <p class="text-sm space-x-4"><span>{{comment.created}}</span><span>{{comment.ip}}</span></p>
+                    <p class="my-2 text-sm">{{comment.body}}</p>
+                    <hr>
+                </div>
+            </div>
+            {% endif %}
+            {% endfor %}
+
+        </div>
+    </div>
+
+    <!-- 右侧侧边栏 -->
+    <div class="w-full bg-white p-2 md:w-1/4">
+        <!-- Weather -->
+        <div class="mb-8 w-full relative">
+            <img src="https://picsum.photos/id/1041/400/300" alt="Weather">
+            <div class="absolute top-6 left-12 text-white">
+                <div class="text-xl mb-2">北京天气</div>
+                <div class="text-4xl mb-2 font-light">晴</div>
+                <div class="text-2xl font-light">23℃</div>
+            </div>
+        </div>
+
+        {% include "core/categories.html" %}
+
+        {% include "core/latest-list.html" %}
+
+        {% display_most_commented_posts 3 %}
+
+        {% display_tags %}
+    </div>
+</main>
+{% endblock content %}

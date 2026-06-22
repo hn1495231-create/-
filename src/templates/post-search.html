@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% load static %}
+{% load core_extras %}
+
+{% block content %}
+
+
+<!-- 主体容器 -->
+<main class="container my-4 flex flex-col md:flex-row justify-center max-w-6xl mx-auto">
+    <div class="w-full bg-white pt-4 md:w-3/4 md:mr-4 flex-1 space-y-4 mr-25 ">
+
+
+        {% for item in items %}
+        <!-- Article Item -->
+        <div class="flex flex-col md:flex-row justify-between items-center mb-2">
+
+            <!-- Title & Summary -->
+            <div class="w-full md:mr-2 mt-2 md:mt-0">
+                <h3 class="text-lg"><a href="{{item.get_absolute_url}}">{{item.title|highlight:request.GET.q|safe}}</a></h3>
+                <p class="my-2">{{item.summary}}</p>
+            </div>
+        </div>
+        {% endfor %}
+
+        <!-- 分页按钮 -->
+        <div class="container flex justify-center ma-auto py-4">
+            <ul class="flex">
+              {% if items.has_previous %}
+              <li><a href="?page={{items.previous_page_number}}&q={{request.GET.q}}" class="align-middle mx-4 h-10 py-3 px-5 text-black bg-white border-black">前页</a></li>
+              {% endif %}
+              
+              {% if items.has_next %}
+              <li><a href="?page={{items.next_page_number}}&q={{request.GET.q}}" class="align-middle mx-4 h-10 py-3 px-5 text-black bg-white border-black">后页</a></li>
+              {% endif %}
+                
+            </ul>
+        </div>
+         
+    </div>
+
+
+
+    <!-- 右侧侧边栏 -->
+    <div class="w-full bg-white p-2 md:w-1/4">
+        <!-- Weather -->
+        <div class="mb-8 w-full relative">
+            <img src="https://picsum.photos/id/1041/400/300" alt="Weather">
+            <div class="absolute top-6 left-12 text-white">
+                <div class="text-xl mb-2">北京天气</div>
+                <div class="text-4xl mb-2 font-light">晴</div>
+                <div class="text-2xl font-light">23℃</div>
+            </div>
+        </div>
+    
+        {% include "core/categories.html" %}
+
+        {% include "core/latest-list.html" %}
+
+        <!-- Latest posts 热门推荐 -->
+        <div class="mb-8">
+            <h2 class="text-xl mb-3 border-b py-2">
+                <span class="border-b-4 border-b-red-500 py-2">热门推荐</span>
+            </h2>
+            <ul class="my-4">
+                
+                {% for item in CHOSE_POSTS %}
+                <li class="mb-2"><i class="fa fa-chevron-right text-sm text-slate-300 mr-2"></i><a href="{{item.get_absolute_url}}">{{item.title}}</a></li>
+                {% endfor %}
+                
+            </ul>
+        </div>
+
+        {% display_most_commented_posts 3 %}
+
+        {% display_tags %}
+    </div>
+</main>
+{% endblock content %}
